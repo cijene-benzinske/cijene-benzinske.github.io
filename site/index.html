@@ -259,6 +259,69 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 .cv .cv-mp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:4px}
 .cv .cv-mp-table th,.cv .cv-mp-table td{padding-left:6px;padding-right:6px}
 .cv .cv-mp-table .cv-dost{padding:0 5px;font-size:10.5px}
+@media (max-width:640px){
+  .site{padding:14px 12px 40px}
+  .site-top{margin-bottom:10px}
+  .cv h1.cv-title{font-size:24px;line-height:1.2}
+  .cv .cv-sub{margin-bottom:var(--cds-gap-md)}
+  .cv .cv-pub{margin:-6px 0 var(--cds-gap-md)}
+  .cv .cv-card{padding:14px}
+  .cv .cv-filters{grid-template-columns:1fr;gap:12px;margin-top:var(--cds-gap-md)}
+  .cv .cv-vol{padding:4px 9px}
+  .cv .cv-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:var(--cds-gap-lg) -12px var(--cds-gap-md);padding:0 12px}
+  .cv .cv-tabs::-webkit-scrollbar{display:none}
+  .cv .cv-tab{white-space:nowrap;padding:9px 11px;flex:0 0 auto}
+  .cv .cv-toolbar{flex-direction:column;align-items:flex-start}
+  /* cjenik: sve stane u sirinu ekrana */
+  .cv .cv-main{table-layout:fixed}
+  .cv .cv-main th:first-child,.cv .cv-main td:first-child{width:38%}
+  .cv .cv-table th,.cv .cv-table td{padding:8px 5px}
+  .cv .cv-table th:first-child,.cv .cv-table td:first-child{padding-left:9px}
+  .cv .cv-table th:last-child,.cv .cv-table td:last-child{padding-right:9px}
+  .cv .cv-table th.cv-lanac-h{min-width:0;font-size:13.5px;padding:12px 5px 9px;white-space:nowrap}
+  .cv .cv-lanac-h .cv-mdot{width:8px;height:8px;margin-right:4px}
+  .cv .cv-main td{font-size:13.5px}
+  .cv .cv-main .cv-name{font-size:13.5px;line-height:1.3}
+  .cv .cv-main .cv-small{white-space:normal;font-size:11.5px}
+  .cv .cv-main .cv-p{padding:2px 5px}
+  .cv .cv-main td.cv-num .cv-small{font-size:10.5px;white-space:nowrap}
+  .cv tr.cv-grp-row td{padding:7px 9px}
+  /* razine: svaki red kao kartica */
+  .cv .cv-rt thead{display:none}
+  .cv .cv-rt,.cv .cv-rt tbody{display:block}
+  .cv .cv-rt tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--color-border-line)}
+  .cv .cv-rt tbody tr:last-child{border-bottom:0}
+  .cv .cv-rt td{display:block;border:0!important;padding:0!important;text-align:left}
+  .cv .cv-rt td.cv-sep{border-left:0}
+  .cv .cv-rt td:nth-child(1){order:1;font-weight:700}
+  .cv .cv-rt td:nth-child(2){order:2;flex:1 1 auto}
+  .cv .cv-rt td:nth-child(2) .cv-small{display:inline;margin-left:6px}
+  .cv .cv-rt td:nth-child(6){order:3;text-align:right}
+  .cv .cv-rt td:nth-child(6) .cv-small{display:inline;margin-left:4px}
+  .cv .cv-rt td:nth-child(3){order:4;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+  .cv .cv-rt td:nth-child(3)::before{content:"Postaja: "}
+  .cv .cv-rt td:nth-child(4){order:5;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+  .cv .cv-rt td:nth-child(4)::before{content:"Razina cijena: "}
+  .cv .cv-rt td:nth-child(5){order:6;flex:1 1 100%}
+  .cv .cv-rt td[colspan]{flex:1 1 100%;text-align:center}
+  .cv .cv-rt td[colspan]::before{content:none}
+  .cv .cv-lvs{max-width:none}
+  /* po postaji: bez stupca vrsta */
+  #tablica-postaja th:nth-child(2),#tablica-postaja td:nth-child(2){display:none}
+  #tablica-postaja td:first-child{width:auto}
+  #tablica-postaja td[colspan]{display:table-cell}
+  .cv .cv-controls{gap:8px}
+  .cv .cv-controls .cv-input,.cv .cv-controls .dash-select{flex:1 1 100%}
+  /* karta */
+  .cv .cv-map-top{flex-direction:column;align-items:stretch}
+  .cv .cv-mright{flex-direction:column;align-items:stretch}
+  .cv .cv-mright .cv-input{max-width:none!important}
+  .cv .cv-map{min-height:0}
+  .cv .cv-map-svg{touch-action:pan-x pan-y}
+  .cv .cv-map-legend{position:static;max-width:none;border:0;border-top:1px solid var(--color-border-line);border-radius:0}
+  .cv .cv-map-panel{position:static}
+  .cv .cv-mp-wrap{max-height:none}
+}
 @media print{
   .cv .cv-tabs,.cv .cv-controls,.cv .cv-cmpbar,.cv .cv-cbcol{display:none}
   .cv section.cv-sec{display:block !important}
@@ -353,7 +416,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
       <div class="cv-map dash-skeleton" data-draw="karta" data-source="karta obris cijene_l"></div>
       <aside class="cv-card cv-map-panel" data-draw="karta-panel" data-source="karta cijene_l po_proizvodu"></aside>
     </div>
-    <p class="cv-note" style="margin-top:var(--cds-gap-sm)">Kotačićem miša ili prstima približi kartu i povuci je da se pomakneš. Klik na točku pokazuje postaju, a desno biraš vodu i vidiš njezinu cijenu. Zelene linije su autoceste; točka sa zelenim obrubom je postaja na autocesti.</p>
+    <p class="cv-note" style="margin-top:var(--cds-gap-sm)">Kotačićem miša ili gumbima + i − približi kartu i povuci je da se pomakneš; na mobitelu kartu pomičeš i približavaš s dva prsta. Klik na točku pokazuje postaju, a u okviru uz kartu (na mobitelu ispod nje) biraš vodu i vidiš njezinu cijenu. Zelene linije su autoceste; točka sa zelenim obrubom je postaja na autocesti.</p>
   </section>
 
   <section class="cv-sec" id="razine" hidden>
@@ -987,7 +1050,9 @@ dash.draw('karta', (box) => {
       tip.hidden = false;
     })
     .on('mouseleave blur', () => { tip.hidden = true; });
+  const mob = window.matchMedia('(max-width: 640px)').matches;
   const zoom = d3.zoom().scaleExtent([1, 80]).translateExtent([[0, 0], [W, H]])
+    .filter((ev) => (!ev.ctrlKey || ev.type === 'wheel') && !ev.button && !(mob && ev.touches && ev.touches.length < 2))
     .on('zoom', (ev) => { cv.m.t = ev.transform; smjesti(); tip.hidden = true; });
   svg.call(zoom).on('dblclick.zoom', null);
   if (q && q !== cv.m.fitQ && pts.length) {
