@@ -1,0 +1,69 @@
+name: Dnevna povijest cijena
+
+on:
+  schedule:
+    # svaki dan; INA objavljuje cjenike do ~08:40, Petrol oko 03:00, Tifon u 06:00 (zagrebacko vrijeme)
+    - cron: '29 8 * * *'
+    - cron: '13 13 * * *'   # rezerva ako jutarnje pokretanje izostane
+  workflow_dispatch:
+    inputs:
+      dani:
+        description: 'Datumi (YYYY-MM-DD, zarezom) za dopunu unatrag; prazno = danas'
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: benzinske
+  cancel-in-progress: false
+
+jobs:
+  povijest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Preuzmi cjenike i zapisi cijene dana
+        env:
+          DANI: ${{ inputs.dani }}
+        run: |
+          if [ -z "$DANI" ]; then DANI="$(TZ=Europe/Zagreb date +%F)"; fi
+          for d in ${DANI//,/ }; do
+            echo "=== $d"
+            rm -rf obrada/sirovo
+            python obrada/fetch.py "$d" || true
+            python obrada/povijest.py dodaj
+          done
+          python obrada/povijest.py izgradi | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Spremi
+        run: |
+          git config user.name "benzinske-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add obrada/povijest site/povijest.json
+          if git diff --cached --quiet; then echo "Nema novih podataka."; else
+            git commit -q -m "Povijest cijena $(TZ=Europe/Zagreb date +%F)"
+            for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+
+  deploy:
+    needs: povijest
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
