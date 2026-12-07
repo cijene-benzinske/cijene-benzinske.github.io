@@ -39,6 +39,26 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
 .dash-select{font:inherit;font-size:var(--cds-font-size-caption);padding:7px 30px 7px 12px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg);color:var(--color-fg);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
 .dash-skeleton{color:transparent!important;background:linear-gradient(90deg,var(--color-panel),var(--color-border-line),var(--color-panel));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:6px}
 @keyframes sk{to{background-position:-200% 0}}
+.cv .pv-chk{display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cv .pv-day{margin:var(--cds-gap-lg) 0 var(--cds-gap-xs);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted)}
+.cv .pv-ev{display:grid;grid-template-columns:110px 1fr auto;gap:4px 14px;align-items:center;border:1px solid var(--color-border-line);border-radius:10px;padding:10px 14px;margin-bottom:8px;background:var(--color-bg)}
+.cv .pv-who{display:flex;align-items:center;gap:7px;font-weight:600}
+.cv .pv-what small{display:block;color:var(--color-fg-muted);font-size:12px}
+.cv .pv-price{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cv .pv-price b{font-size:15.5px}
+.cv .pv-up{color:var(--color-bad)} .cv .pv-down{color:var(--color-ok)}
+.cv .pv-pill{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px}
+.cv .pv-pill.pv-up{background:color-mix(in srgb,var(--color-bad) 12%,transparent)} .cv .pv-pill.pv-down{background:color-mix(in srgb,var(--color-ok) 12%,transparent)}
+.cv .pv-ev details{grid-column:1/-1;font-size:12.5px}
+.cv .pv-ev summary{cursor:pointer;color:var(--color-fg-muted)}
+.cv .pv-st{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:6px}
+.cv .pv-st button{font:inherit;font-size:12px;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);border-radius:6px;padding:2px 8px;cursor:pointer}
+.cv .pv-st button:hover{border-color:var(--color-fg-muted)}
+.cv .pv-tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.cv .pv-seg{border:1px solid var(--color-border-line);border-radius:6px;padding:1px 7px;background:var(--color-panel);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv .pv-seg small{color:var(--color-fg-muted)}
+.cv .pv-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:10px 0}
+@media (max-width:640px){.cv .pv-ev{grid-template-columns:1fr}.cv .pv-price{text-align:left}}
 </style>
 <script>
 // Mali zamjenski "dash" sloj: ucita JSON datoteke, primijeni loadere i izracune i iscrta dijelove stranice.
@@ -368,6 +388,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <button class="cv-tab" role="tab" type="button" data-tab="karta" aria-selected="false">Karta postaja</button>
     <button class="cv-tab" role="tab" type="button" data-tab="razine" aria-selected="false">Razine cijena</button>
     <button class="cv-tab" role="tab" type="button" data-tab="postaje" aria-selected="false">Po postaji</button>
+    <button class="cv-tab" role="tab" type="button" data-tab="promjene" aria-selected="false">Promjene cijena</button>
   </div>
 
   <section class="cv-sec" id="cjenik">
@@ -464,6 +485,26 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
         <tbody data-draw="postaja-redovi"></tbody>
       </table>
     </div>
+    <h2 style="margin-top:var(--cds-gap-xl)">Povijest cijena na ovoj postaji</h2>
+    <p class="cv-note" id="pov-opis">Učitavam povijest…</p>
+    <div class="cv-wrap">
+      <table class="cv-table">
+        <thead><tr><th>Voda</th><th>Cijene kroz vrijeme</th></tr></thead>
+        <tbody id="pov-postaja"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cv-sec" id="promjene" hidden>
+    <h2>Promjene cijena</h2>
+    <p class="cv-note">Kad je koja voda na postajama poskupjela ili pojeftinila. Cijene se zapisuju svaki dan; promjena je datirana prvim danom kad se nova cijena pojavila u cjeniku. Ako postaja između nije objavila cjenik, piše između kojih datuma se cijena promijenila. Cijene su s povratnom naknadom.</p>
+    <div class="cv-controls">
+      <select class="dash-select" id="pv-lanac" aria-label="Lanac"><option value="">Svi lanci</option><option value="ina">INA</option><option value="petrol">Petrol</option><option value="tifon">Tifon</option></select>
+      <select class="dash-select" id="pv-voda" aria-label="Voda"><option value="">Sve vode</option></select>
+      <label class="pv-chk"><input type="checkbox" id="pv-pojed"> i promjene na samo 1–2 postaje</label>
+    </div>
+    <p class="cv-note" id="pv-raspon"></p>
+    <div id="pv-lista"></div>
   </section>
 
   <details class="cv-about" id="o-podacima">
@@ -1302,6 +1343,104 @@ dash.draw('razine-redovi', (tb) => {
   tb.replaceChildren(...out);
 });
 
+
+// povijest i promjene cijena
+const PV = {d: null, lim: 40};
+const PV_BOJA = {ina: '#1f5fbf', petrol: '#d7262e', tifon: '#f5b800'}, PV_IME = {ina: 'INA', petrol: 'Petrol', tifon: 'Tifon'};
+const pvDat = (i, god) => { const x = PV.d.dani[i]; return (+x.slice(8)) + '. ' + (+x.slice(5, 7)) + '.' + (god ? ' ' + x.slice(0, 4) + '.' : ''); };
+const pvDan = (i) => ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'][new Date(PV.d.dani[i] + 'T12:00:00').getDay()] + ', ' + pvDat(i, true);
+const pvP = (i) => { const p = (window.__cijene && window.__cijene.products || [])[i]; return p ? {proizvod: p[0], kat: p[2], volumen_l: p[3], pakiranje: p[4]} : null; };
+const pvIme = (i) => { const p = pvP(i); return p ? p.proizvod + ' ' + pak(p) : 'voda ' + i; };
+const pvVrsta = (i) => { const p = pvP(i); return p ? (p.kat === 'gaz' ? 'gazirana' : (p.kat === 'neg' ? 'negazirana' : '')) : ''; };
+const pvPct = (a, b) => String(Math.round(Math.abs(b - a) / a * 1000) / 10).replace('.', ',') + ' %';
+let PV_EV = null;
+function pvDogadaji() {
+  if (PV_EV) return PV_EV;
+  const m = new Map();
+  for (const [c, st] of Object.entries(PV.d.cijene)) for (const [n, w] of Object.entries(st)) for (const [pid, s] of Object.entries(w)) {
+    if (!pvP(+pid) || !['neg', 'gaz'].includes(pvP(+pid).kat)) continue;
+    for (let i = 1; i < s.length; i++) {
+      const k = [s[i][0], c, pid, s[i - 1][1], s[i][1]].join('|');
+      let e = m.get(k);
+      if (!e) m.set(k, e = {d: s[i][0], c, pid: +pid, od: s[i - 1][1], na: s[i][1], st: [], prije: -1, gap: false});
+      e.st.push(n);
+      e.prije = Math.max(e.prije, s[i - 1][2]);
+      if (s[i - 1][2] < s[i][0] - 1) e.gap = true;
+    }
+  }
+  return PV_EV = [...m.values()];
+}
+function pvNaPostaju(c, n) {
+  const list = postaje && (() => { const save = [cv.lanac, cv.sq]; cv.lanac = c; cv.sq = ''; const l = postaje(); [cv.lanac, cv.sq] = save; return l; })();
+  const s = list && list.find((x) => x.ime === n);
+  cv.lanac = c; cv.sq = ''; cv.station = s ? s.id : null;
+  for (const x of document.querySelectorAll('.cv #lanac')) x.value = c;
+  for (const x of document.querySelectorAll('.cv #trazi-postaju')) x.value = '';
+  otvori('postaje'); dash.setLink('postaje');
+  for (const x of ['postaja-izbor', 'postaja-naslov', 'postaja-redovi']) dash.draw(x);
+  const h = document.querySelector('#postaje'); if (h && h.scrollIntoView) h.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function pvLista() {
+  const box = document.getElementById('pv-lista');
+  if (!box) return;
+  if (!PV.d) { box.replaceChildren(el('p', {class: 'pv-empty'}, PV.err ? 'Povijest se nije mogla učitati.' : 'Učitavam povijest…')); return; }
+  const fl = document.getElementById('pv-lanac').value, fv = document.getElementById('pv-voda').value, poj = document.getElementById('pv-pojed').checked;
+  const all = pvDogadaji().filter((e) => (!fl || e.c === fl) && (!fv || e.pid === +fv) && (poj || fv || e.st.length >= 3)).sort((a, b) => b.d - a.d || b.st.length - a.st.length);
+  if (!all.length) { box.replaceChildren(el('p', {class: 'pv-empty'}, PV.d.dani.length < 2 ? 'Još nema promjena: potrebna su barem dva dana podataka.' : 'U praćenom razdoblju nema promjena za ovaj odabir' + (poj || fv ? '.' : ' na 3 ili više postaja. Uključi „i promjene na samo 1–2 postaje” za pojedinačne.'))); return; }
+  const out = [], vid = all.slice(0, PV.lim);
+  let dan = -1;
+  for (const e of vid) {
+    if (e.d !== dan) { dan = e.d; out.push(el('div', {class: 'pv-day'}, pvDan(e.d))); }
+    const r = e.na - e.od, cls = r > 0 ? 'pv-up' : 'pv-down';
+    const nP = Object.values(PV.d.cijene[e.c] || {}).filter((w) => w[e.pid]).length;
+    const st = el('div', {class: 'pv-st'});
+    for (const n of [...e.st].sort((a, b) => a.localeCompare(b, 'hr'))) { const b = el('button', {type: 'button', title: 'Otvori postaju'}, n); b.onclick = () => pvNaPostaju(e.c, n); st.append(b); }
+    out.push(el('div', {class: 'pv-ev'},
+      el('span', {class: 'pv-who'}, el('span', {class: 'cv-mdot', style: 'background:' + PV_BOJA[e.c]}), PV_IME[e.c]),
+      el('span', {class: 'pv-what'}, pvIme(e.pid), el('small', null, pvVrsta(e.pid) + ' · ' + e.st.length + ' od ' + nP + ' postaja' + (e.gap ? ' · promijenjeno između ' + pvDat(e.prije + 1) + ' i ' + pvDat(e.d) + ' (između nema cjenika)' : ''))),
+      el('span', {class: 'pv-price'}, eur(e.od) + ' € → ', el('b', {class: cls}, eur(e.na) + ' €'), el('span', {class: 'pv-pill ' + cls}, (r > 0 ? '▲ +' : '▼ −') + eur(Math.abs(r)) + ' € (' + (r > 0 ? '+' : '−') + pvPct(e.od, e.na) + ')')),
+      el('details', null, el('summary', null, 'Postaje (' + e.st.length + ')'), st)));
+  }
+  if (all.length > PV.lim) { const m = el('button', {class: 'cv-more', type: 'button'}, 'Prikaži još (' + (all.length - PV.lim) + ')'); m.onclick = () => { PV.lim += 60; pvLista(); }; out.push(m); }
+  box.replaceChildren(...out);
+}
+function pvPostaja() {
+  const tb = document.getElementById('pov-postaja'), op = document.getElementById('pov-opis');
+  if (!tb) return;
+  if (!PV.d) { op.textContent = PV.err ? 'Povijest se nije mogla učitati.' : 'Učitavam povijest…'; tb.replaceChildren(); return; }
+  const t = typeof postaje === 'function' ? trenutna(postaje()) : null;
+  if (!t) { op.textContent = ''; tb.replaceChildren(); return; }
+  const w = (PV.d.cijene[t.lanac_id] || {})[t.ime] || {}, im = (PV.d.imali[t.lanac_id] || {})[t.ime] || '';
+  const ids = Object.keys(w).map(Number).filter((i) => pvP(i) && ['neg', 'gaz'].includes(pvP(i).kat))
+    .sort((a, b) => pvP(a).volumen_l - pvP(b).volumen_l || pvP(a).pakiranje - pvP(b).pakiranje || pvP(a).proizvod.localeCompare(pvP(b).proizvod, 'hr'));
+  const nPr = ids.filter((i) => w[i].length > 1).length;
+  op.textContent = 'Cijene od ' + pvDat(0, true) + ' do ' + pvDat(PV.d.dani.length - 1, true) + '; postaja je objavila cjenik ' + [...im].filter((x) => x === '1').length + ' od ' + PV.d.dani.length + ' dana. ' +
+    (nPr ? nPr + (nPr % 10 === 1 && nPr % 100 !== 11 ? ' voda je mijenjala cijenu' : (nPr % 10 >= 2 && nPr % 10 <= 4 && (nPr % 100 < 12 || nPr % 100 > 14) ? ' vode su mijenjale cijenu' : ' voda je mijenjalo cijenu')) + ' (prikazane prve).' : 'Nijedna voda nije mijenjala cijenu.') + ' U zagradi su prvi i zadnji dan s tom cijenom.';
+  ids.sort((a, b) => (w[b].length > 1) - (w[a].length > 1));
+  if (!ids.length) { tb.replaceChildren(el('tr', null, el('td', {colspan: 2, class: 'cv-none'}, 'Za ovu postaju još nema zapisanih cijena.'))); return; }
+  tb.replaceChildren(...ids.map((i) => {
+    const s = w[i], tl = el('div', {class: 'pv-tl'});
+    s.forEach((x, j) => {
+      if (j) { const r = x[1] - s[j - 1][1]; tl.append(el('span', {class: r > 0 ? 'pv-up' : 'pv-down', title: (r > 0 ? '+' : '−') + eur(Math.abs(r)) + ' €'}, r > 0 ? '▲' : '▼')); }
+      tl.append(el('span', {class: 'pv-seg'}, el('b', null, eur(x[1]) + ' €'), ' ', el('small', null, '(' + pvDat(x[0]) + (x[2] !== x[0] ? '–' + pvDat(x[2]) : '') + ')')));
+    });
+    return el('tr', null, el('td', null, el('span', {class: 'cv-name'}, pvP(i).proizvod), ' ' + pak(pvP(i)), el('span', {class: 'cv-small'}, pvVrsta(i) + (s.length > 1 ? ' · ' + (s.length - 1) + (s.length - 1 === 1 ? ' promjena' : ' promjene') : ''))), el('td', null, tl));
+  }));
+}
+function pvVode() {
+  const sel = document.getElementById('pv-voda');
+  if (!PV.d || !window.__cijene || sel.options.length > 1) return;
+  const ids = new Set();
+  for (const e of pvDogadaji()) ids.add(e.pid);
+  [...ids].sort((a, b) => pvP(a).volumen_l - pvP(b).volumen_l || pvP(a).pakiranje - pvP(b).pakiranje || pvP(a).proizvod.localeCompare(pvP(b).proizvod, 'hr'))
+    .forEach((i) => sel.append(new Option(pvIme(i) + ' · ' + pvVrsta(i), String(i))));
+}
+function pvSve() { pvVode(); pvLista(); pvPostaja(); const r = document.getElementById('pv-raspon'); if (r && PV.d) r.textContent = 'Praćenje od ' + pvDat(0, true) + ' do ' + pvDat(PV.d.dani.length - 1, true) + ' Petrol drži na webu samo današnji cjenik, pa se njegove promjene vide tek od početka praćenja.'; }
+for (const id of ['pv-lanac', 'pv-voda', 'pv-pojed']) document.getElementById(id).addEventListener('change', () => { PV.lim = 40; pvLista(); });
+new MutationObserver(() => pvPostaja()).observe(document.querySelector('.cv tbody[data-draw="postaja-redovi"]'), {childList: true});
+fetch('povijest.json?v=' + Date.now()).then((r) => r.json()).then((d) => { PV.d = d; PV_EV = null; const wait = () => window.__cijene ? pvSve() : setTimeout(wait, 200); wait(); })
+  .catch((e) => { console.error(e); PV.err = true; pvSve(); });
+
 // kartice
 function otvori(id) {
   for (const s of document.querySelectorAll('.cv section.cv-sec')) s.hidden = s.id !== id;
@@ -1310,7 +1449,8 @@ function otvori(id) {
 for (const b of document.querySelectorAll('.cv [data-tab]')) {
   b.addEventListener('click', () => { const id = b.getAttribute('data-tab'); otvori(id); dash.setLink(id); });
 }
-otvori('cjenik');
+{ const h = (location.hash || '').slice(1); otvori(document.querySelector('.cv [data-tab="' + h + '"]') ? h : 'cjenik'); }
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (document.querySelector('.cv [data-tab="' + h + '"]')) otvori(h); });
 window.addEventListener('beforeprint', () => { for (const s of document.querySelectorAll('.cv section.cv-sec')) s.hidden = false; });
 window.addEventListener('afterprint', () => { const b = document.querySelector('.cv [data-tab][aria-selected="true"]'); otvori(b ? b.getAttribute('data-tab') : 'cjenik'); });
 </script>
