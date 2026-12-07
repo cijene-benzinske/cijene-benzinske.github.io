@@ -2,9 +2,16 @@ name: Tjedno azuriranje cijena
 
 on:
   schedule:
-    # Ponedjeljak 09:30 UTC = 10:30 zimi (CET), 11:30 ljeti (CEST).
+    # Ponedjeljkom vise pokusaja (UTC), jer GitHub zakazana pokretanja ponekad preskoci.
+    # Prvi koji uspije osvjezi cijene; ostali vide da su cijene vec od danas i ne rade nista.
     # INA objavljuje cjenike postaja izmedju ponoci i ~08:40, Petrol oko 03:00, Tifon u 06:00.
-    - cron: '30 9 * * 1'
+    - cron: '37 8 * * 1'
+    - cron: '17 10 * * 1'
+    - cron: '47 12 * * 1'
+    - cron: '23 15 * * 1'
+    - cron: '53 18 * * 1'
+    # Ako ponedjeljak potpuno propadne, utorak ujutro preuzme cijene tog dana.
+    - cron: '41 8 * * 2'
   workflow_dispatch:
   push:
     branches: [main]
@@ -27,14 +34,28 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Jesu li cijene vec od danas?
+        id: provjera
+        run: |
+          # ponedjeljak ovog tjedna (po zagrebackom vremenu)
+          ponedjeljak=$(TZ=Europe/Zagreb python3 -c "import datetime as d;t=d.date.today();print(t-d.timedelta(days=t.weekday()))")
+          ima=$(python3 -c "import json;print(json.load(open('site/cijene.json')).get('date_iso',''))")
+          if [[ "$ima" > "$ponedjeljak" || "$ima" = "$ponedjeljak" ]] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Cijene su vec od ovog tjedna ($ima), preskacem." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "preskoci=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.provjera.outputs.preskoci != '1'
         with:
           python-version: '3.12'
       - name: Preuzmi cjenike INA, Petrol i Tifon
+        if: steps.provjera.outputs.preskoci != '1'
         run: python obrada/fetch.py
       - name: Slozi podatke stranice
+        if: steps.provjera.outputs.preskoci != '1'
         run: python obrada/build.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Spremi nove podatke u repozitorij
+        if: steps.provjera.outputs.preskoci != '1'
         run: |
           git config user.name "benzinske-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -169,7 +169,6 @@ def main():
     newest = max(p['date'] for p in published.values())
     data = {'date': dt.date.fromisoformat(newest).strftime('%d.%m.%Y.').lstrip('0').replace('.0', '.'),
             'date_iso': newest, 'published': published,
-            'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
             'products': P, 'chains': chains, **flags}
     os.makedirs(APP, exist_ok=True)
     with open(os.path.join(APP, 'cijene.json'), 'w', encoding='utf-8') as f:
