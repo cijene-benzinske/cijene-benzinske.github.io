@@ -91,7 +91,7 @@ def main():
     P = [list(p) for p in base['proizvodi']]
     bc2p = {b: i for i, p in enumerate(P) for b in (p[5] or '').split('/') if b}
     skip = set(base.get('nisu_vode', []))
-    added, report, chains, published = [], {}, [], {}
+    added, report, chains, published, flags = [], {}, [], {}, {}
     for cid in ('ina', 'petrol', 'tifon'):
         path = os.path.join(ROOT, 'sirovo', cid + '.json')
         if not os.path.exists(path):
@@ -99,6 +99,15 @@ def main():
             continue
         d = json.load(open(path, encoding='utf-8'))
         published[cid] = d['published']
+        if cid == 'ina':
+            flags['ina_s_naknadom'] = bool(d.get('s_naknadom'))
+            if d.get('dostupnost_objavljena') is False:
+                # INA od 7. 12. 2026. ne objavljuje dostupnost: zadrzi vode koje je postaja imala 30. 11. 2026.
+                ref = json.load(open(os.path.join(ROOT, 'osnova', 'ina_dostupnost_2026-11-30.json'), encoding='utf-8'))
+                ok_set = {(n, ref['barkodovi'][i]) for n, ix in ref['postaje'].items() for i in ix}
+                for s in d['stations']:
+                    s['r'] = [r for r in s['r'] if (s['n'], r[0]) in ok_set]
+                flags['ina_dostupnost'] = 'stanje 30. 11. 2026.'
         today = {}
         for s in d['stations']:
             pr, av = {}, set()
@@ -161,7 +170,7 @@ def main():
     data = {'date': dt.date.fromisoformat(newest).strftime('%d.%m.%Y.').lstrip('0').replace('.0', '.'),
             'date_iso': newest, 'published': published,
             'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-            'products': P, 'chains': chains}
+            'products': P, 'chains': chains, **flags}
     os.makedirs(APP, exist_ok=True)
     with open(os.path.join(APP, 'cijene.json'), 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

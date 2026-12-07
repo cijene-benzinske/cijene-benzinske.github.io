@@ -472,7 +472,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
     <ul>
       <li><b>Izvori:</b> <a href="https://www.ina.hr/cjenici/" target="_blank" rel="noopener">INA</a>, <a href="https://www.petrol.hr/maloprodajni-cjenici" target="_blank" rel="noopener">Petrol</a>, <a href="https://tifon.hr/hr/vozite-se-s-nama/popis-maloprodajnih-cijena" target="_blank" rel="noopener">Tifon</a>.</li>
       <li><b>Nije uključen Shell (Coral Croatia):</b> njihova web stranica je odbila pristup pa cjenik nije preuzet. Manji lanci (AGS, KTC i sl.) nisu traženi. Lukoil i Adria Oil namjerno su izostavljeni.</li>
-      <li><b>Povratna naknada:</b> sve cijene uključuju povratnu naknadu od 0,10 € po boci. INA je u svom cjeniku ne iskazuje, pa je INA-inim cijenama i baznim cijenama ovdje dodano 0,10 € po boci (kod pakiranja 0,10 € × broj boca). Petrol i Tifon je već uključuju u cijenu.</li>
+      <li><b>Povratna naknada:</b> sve cijene uključuju povratnu naknadu od 0,10 € po boci. INA ju je do 30. 11. 2026. u cjeniku iskazivala odvojeno, pa je za te cjenike dodana ovdje; od 7. 12. 2026. INA je uključuje sama. Petrol i Tifon je uvijek uključuju.</li>
+      <li><b>INA od 7. 12. 2026.:</b> INA je promijenila oblik cjenika i više ne navodi je li voda dostupna, nego za svaku postaju objavljuje cijeli katalog. Zato su za INA-u prikazane aktualne cijene samo onih voda koje je pojedina postaja imala na stanju 30. 11. 2026., kad je dostupnost još bila objavljena.</li>
       <li><b>Tipična cijena</b> je medijan: polovica postaja lanca je jeftinija ili jednaka, polovica skuplja ili jednaka. Na autocestama i otocima cijene su obično više.</li>
       <li><b>Bazna (sidrena) cijena</b> je referentna cijena koju trgovac mora navesti uz trenutnu; za piće je to cijena s 2. 5. 2025. Prazno znači da je jednaka trenutnoj ili da je lanac nije naveo.</li>
       <li><b>Cijena po litri</b> je cijena podijeljena s ukupnim volumenom (kod pakiranja volumen boce × broj boca).</li>
@@ -507,12 +508,13 @@ dash.loader('cijene', {
             postaja: name, postaja_id: ch.id + '-' + si, pid: i, proizvod: p[0], marka: p[1],
             kategorija: p[2], vrsta: p[2] === 'gaz' ? 'Gazirana' : 'Negazirana', volumen_l: p[3], pakiranje: p[4], barkod: p[5],
             cijena: e[1], bazna: e[2] ? e[2] : null, akcija: e[3] ? 'da' : 'ne',
-            gazirana: p[2] === 'gaz' ? 'da' : 'ne'
+            gazirana: p[2] === 'gaz' ? 'da' : 'ne',
+            ina_s_naknadom: d.ina_s_naknadom ? 'da' : 'ne'
           });
         }
       });
     }
-    return {columns: ['id', 'datum', 'lanac', 'lanac_id', 'postaja', 'postaja_id', 'pid', 'proizvod', 'marka', 'kategorija', 'vrsta', 'volumen_l', 'pakiranje', 'barkod', 'cijena', 'bazna', 'akcija', 'gazirana'], rows};
+    return {columns: ['id', 'datum', 'lanac', 'lanac_id', 'postaja', 'postaja_id', 'pid', 'proizvod', 'marka', 'kategorija', 'vrsta', 'volumen_l', 'pakiranje', 'barkod', 'cijena', 'bazna', 'akcija', 'gazirana', 'ina_s_naknadom'], rows};
   }
 });
 
@@ -521,7 +523,7 @@ dash.calc('cijene_l', {
   title: 'Cijena s povratnom naknadom i po litri',
   description: 'INA u cjeniku iskazuje cijene bez povratne naknade, pa se INA-inoj cijeni (i baznoj cijeni) dodaje 0,10 € po boci (kod pakiranja 0,10 € × broj boca); ostali lanci je već uključuju. Zatim cijena podijeljena s ukupnim volumenom (volumen boce × broj boca u pakiranju), zaokruženo na cent.',
   fn: (cijene) => cijene.map((r) => {
-    const naknada = r.lanac_id === 'ina' ? 0.1 * (r.pakiranje || 1) : 0;
+    const naknada = r.lanac_id === 'ina' && r.ina_s_naknadom !== 'da' ? 0.1 * (r.pakiranje || 1) : 0;
     const cijena = Math.round((r.cijena + naknada) * 100) / 100;
     return Object.assign({}, r, {
       cijena_cjenik: r.cijena,
@@ -1186,7 +1188,7 @@ dash.draw('karta-panel', (p) => {
     el('tbody', null, ...tijelo)));
   p.replaceChildren(...glava, ...izbor,
     el('div', {class: 'cv-mp-head'}, el('span', {class: 'cv-lab'}, 'Vode na ovoj postaji')), lista,
-    el('p', {class: 'cv-note', style: 'margin:0'}, 'Cijene uključuju povratnu naknadu od 0,10 € po boci' + (s.lanac_id === 'ina' ? ' (INA je u cjeniku ne iskazuje, pa je ovdje dodana).' : '.')));
+    el('p', {class: 'cv-note', style: 'margin:0'}, 'Cijene uključuju povratnu naknadu od 0,10 € po boci.' + (s.lanac_id === 'ina' ? ' INA od 7. 12. ne objavljuje dostupnost, pa su ovdje vode koje je postaja imala na stanju 30. 11.' : '')));
 });
 
 // po postaji

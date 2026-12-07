@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/**']
+    paths: ['site/**', '.github/workflows/**', 'obrada/**']
 
 permissions:
   contents: write
@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   update:
-    if: github.event_name != 'push'
+    # Na push se preuzima samo ako poruka commita sadrzi [osvjezi]
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[osvjezi]')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

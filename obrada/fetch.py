@@ -93,7 +93,11 @@ def days_back(start, n=7):
 
 
 # ---------------- INA ----------------
+# Do 30. 11. 2026.: MPM_<naziv>_S123_1_<datum>_<vrijeme>.csv, stupac Dostupnost, cijene bez povratne naknade.
+# Od 7. 12. 2026.: <OIB>_Benzinska_postaja_i_prodavaonica_<adresa>_S123_ROBA_21_<datum>_<vrijeme>.csv
+#   (+ _USLUGE_ datoteke), bez stupca dostupnosti, cijene s povratnom naknadom.
 def ina(day):
+    sifre = json.load(open(os.path.join(ROOT, 'osnova', 'ina_sifre.json'), encoding='utf-8'))['sifre']
     for d in days_back(day):
         ds = d.strftime('%Y%m%d')
         first = json.loads(get(f'https://www.ina.hr/wp-json/ina/v1/price-lists?page=1&date={ds}'))
@@ -102,19 +106,32 @@ def ina(day):
             continue
         for p in range(2, int(first.get('pages') or 1) + 1):
             files += json.loads(get(f'https://www.ina.hr/wp-json/ina/v1/price-lists?page={p}&date={ds}')).get('files') or []
-        items = []
-        times = []
+        novi = any('_ROBA_' in f['name'] for f in files)
+        items, times = [], []
         for f in files:
             n = f['name']
+            if novi and '_ROBA_' not in n:
+                continue
             m = re.search(r'_(\d{8})_(\d{4})\.csv$', n)
             if m:
                 times.append(m.group(2))
-            name = re.sub(r'_S\d{3}_\d+_\d{8}_\d{4}\.csv$', '', re.sub(r'^MPM_', '', n)).replace('_', ' ')
+            if novi:
+                code = (re.search(r'_(S\d{3})_ROBA_', n) or [None, None])[1]
+                name = sifre.get(code) or re.sub(r'_S\d{3}_ROBA_.*$', '', re.sub(r'^\d+_Benzinska_postaja_i_prodavaonica_', '', n)).replace('_', ' ')
+            else:
+                name = re.sub(r'_S\d{3}_\d+_\d{8}_\d{4}\.csv$', '', re.sub(r'^MPM_', '', n)).replace('_', ' ')
             items.append((name, f['url'], n))
-        # Naziv proizvoda;Sifra;Marka;JM;Cijena za JM;Maloprodajna cijena;Poseban oblik prodaje;Sidrena cijena;Barkod;Dostupnost;Artikl/usluga
-        parse = lambda c: (c[0], '', c[8], c[5], c[7], c[6].strip(), c[9].strip().upper().startswith('DOSTUPNO'))
+        if novi:
+            # Naziv;Sifra;Marka;Neto kolicina;JM;Maloprodajna cijena;Poseban oblik prodaje;Cijena za JM;EAN Barkod;Bazna cijena
+            parse = lambda c: (c[0], c[3], c[8], c[5], c[9], c[6].strip(), True)
+        else:
+            # Naziv proizvoda;Sifra;Marka;JM;Cijena za JM;Maloprodajna cijena;Poseban oblik prodaje;Sidrena cijena;Barkod;Dostupnost;Artikl/usluga
+            parse = lambda c: (c[0], '', c[8], c[5], c[7], c[6].strip(), c[9].strip().upper().startswith('DOSTUPNO'))
         pub = {'date': d.isoformat(), 'from': min(times) if times else None, 'to': max(times) if times else None}
-        return collect('ina', d.isoformat(), pub, items, parse)
+        out = collect('ina', d.isoformat(), pub, items, parse)
+        out['dostupnost_objavljena'] = not novi
+        out['s_naknadom'] = novi
+        return out
     raise RuntimeError('INA: nema cjenika u zadnjih 7 dana')
 
 
