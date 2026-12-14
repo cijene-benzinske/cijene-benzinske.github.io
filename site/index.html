@@ -392,7 +392,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
   </div>
 
   <section class="cv-sec" id="cjenik">
-    <h2 id="istaknute-marke">Jana, Cetina i Studena po volumenu</h2>
+    <h2 id="istaknute-marke">Jana, Cetina, Studena i Petrolova voda po volumenu</h2>
     <p class="cv-note">Najjače marke na jednom mjestu, složene po veličini boce. Tipična cijena u svakom lancu.</p>
     <div class="cv-wrap" data-source="po_proizvodu" style="margin-bottom:var(--cds-gap-xl)">
       <table class="cv-table cv-main" id="tablica-istaknuto">
@@ -869,7 +869,7 @@ function vodaRed(p, pod) {
 }
 
 // istaknute marke po volumenu
-const BRENDOVI = [['jana', 'Jana'], ['cetina', 'Cetina'], ['studena', 'Studena']];
+const BRENDOVI = [['jana', 'Jana'], ['cetina', 'Cetina'], ['studena', 'Studena'], ['petrol', 'Petrol']];
 const brendIdx = (p) => { const t = norm((p.marka || '') + ' ' + p.proizvod); return BRENDOVI.findIndex(([k]) => t.includes(k)); };
 dash.draw('istaknuto', (tb) => {
   const g = dash.data('po_proizvodu');
@@ -877,7 +877,7 @@ dash.draw('istaknuto', (tb) => {
   if (g.status !== 'ok' || !g.data) { msgRow(tb, 4, 'Cjenici se nisu učitali.'); return; }
   const list = g.data.filter((p) => brendIdx(p) >= 0 && prolazi(p, 'q'))
     .sort((a, b) => volRed(a.volumen_l) - volRed(b.volumen_l) || a.pakiranje - b.pakiranje || brendIdx(a) - brendIdx(b) || KAT_RED[a.kategorija] - KAT_RED[b.kategorija] || a.proizvod.localeCompare(b.proizvod, 'hr'));
-  if (!list.length) { msgRow(tb, 4, 'Nijedna voda marki Jana, Cetina i Studena ne odgovara filtrima.'); return; }
+  if (!list.length) { msgRow(tb, 4, 'Nijedna voda marki Jana, Cetina, Studena i Petrol ne odgovara filtrima.'); return; }
   const out = [];
   let grupa = null;
   for (const p of list) {
